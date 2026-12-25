@@ -1,0 +1,8 @@
+flutter_launcher_icons:
+  image_path: assets/images/campus-connect-logo.png
+  android: true
+  web:
+    generate: true
+    image_path: assets/images/campus-connect-logo.png
+    background_color: '#F3F6F8'
+    theme_color: '#006358'
