@@ -6,6 +6,9 @@ import 'core/theme/campus_theme.dart';
 import 'core/widgets/campus_widgets.dart';
 import 'features/auth/screens/auth_screen.dart';
 import 'features/auth/services/campus_session.dart';
+import 'features/profile/screens/profile_screen.dart';
+import 'features/timetable/screens/section_picker_screen.dart';
+import 'navigation/campus_shell.dart';
 
 class CampusApp extends StatelessWidget {
   const CampusApp({super.key, required this.client});
@@ -47,7 +50,7 @@ class _SessionGate extends StatelessWidget {
       );
     }
     if (!session.isStudent) {
-      if (session.guest) return const _StarterHome();
+      if (session.guest) return const CampusShell(key: ValueKey('guest'));
       return AuthScreen(
         key: ValueKey(session.startOnSignup ? 'sign-up' : 'sign-in'),
         initialMode: session.startOnSignup ? AuthMode.signUp : AuthMode.signIn,
@@ -77,7 +80,11 @@ class _SessionGate extends StatelessWidget {
         ),
       );
     }
-    return const _StarterHome();
+    if (session.profile == null) return const ProfileScreen(onboarding: true);
+    if (session.sectionId == null && !session.sectionDeferred) {
+      return const SectionPickerScreen(onboarding: true);
+    }
+    return CampusShell(key: ValueKey(session.userId));
   }
 }
 
@@ -107,25 +114,4 @@ class SetupApp extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _StarterHome extends StatelessWidget {
-  const _StarterHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final session = context.watch<CampusSession>();
-    return Scaffold(
-      appBar: AppBar(title: const CampusWordmark()),
-      body: CampusBody(
-        children: [
-          const SectionTitle('Welcome to campus', large: true),
-          TextButton(
-            onPressed: session.isStudent ? session.signOut : session.showSignIn,
-            child: Text(session.isStudent ? 'Log out' : 'Sign in'),
-          ),
-        ],
-      ),
-    );
-  }
 }
